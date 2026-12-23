@@ -87,7 +87,7 @@ body.wide{grid-template-columns:minmax(0,1fr)}body.wide aside{display:none}body.
 .tiptap .is-empty::before{content:attr(data-placeholder);float:left;height:0;pointer-events:none;color:var(--ink2);opacity:.75}
 /* a new note: the typing hint sits once, under "Title" */
 .tiptap>h1.is-editor-empty:only-child{position:relative}
-.tiptap>h1.is-editor-empty:only-child::after{content:"Write, or type # heading, [] to-do, - bullet, > quote";position:absolute;left:0;right:0;top:calc(100% + 12px);font:400 15px/1.5 "Inter",system-ui,sans-serif;letter-spacing:0;color:var(--ink2);opacity:.75;pointer-events:none}
+.tiptap>h1.is-editor-empty:only-child::after{content:"Write, or type # heading, [] to-do, - bullet, > quote";position:absolute;left:0;right:0;top:calc(100% + 14px);font:400 15px/1.5 "Inter",system-ui,sans-serif;letter-spacing:0;color:var(--ink2);opacity:.75;pointer-events:none}
 ::selection{background:var(--sel)}
 
 #toast{z-index:3;position:fixed;width:max-content;bottom:32px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);border-radius:12px;padding:4px 8px 4px 18px;min-height:48px;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 32px)}
@@ -154,3 +154,5 @@ dialog label{display:block;margin-top:10px;font-weight:600}dialog input{display:
 #oops:empty,#linked:empty{display:none}#oops{font-weight:600}
 dialog .do{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}dialog button{height:44px;padding:0 16px;background:var(--field);font-weight:600}#go{background:var(--ink);color:var(--paper)}#forget{margin-right:auto}
 @media(max-width:640px){#toast{bottom:calc(max(40px,var(--kb,0px),var(--keys,0px)) + 12px)}}
+/* space between a heading and the text under it, on every screen */
+.tiptap h1{margin-bottom:14px}.tiptap h2{margin-bottom:11px}.tiptap h3{margin-bottom:10px}
