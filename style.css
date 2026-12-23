@@ -156,3 +156,5 @@ dialog .do{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}dialog 
 @media(max-width:640px){#toast{bottom:calc(max(40px,var(--kb,0px),var(--keys,0px)) + 12px)}}
 /* space between a heading and the text under it, on every screen */
 .tiptap h1{margin-bottom:14px}.tiptap h2{margin-bottom:11px}.tiptap h3{margin-bottom:10px}
+/* body lines sit as close together as bullets do */
+.tiptap>p:has(+p){margin-bottom:.15em}
