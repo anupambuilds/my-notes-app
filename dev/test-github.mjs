@@ -86,7 +86,8 @@ for (const [height, offsetTop] of [[330, 0], [330, 90], [250, 40]]) for (const f
   const r = await P.evaluate(f => { const q = s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.top, r.bottom] }, d = document.querySelector('#connect'); return { d: q('#connect'), f: q(f), scrolls: d.scrollHeight > d.clientHeight } }, f)
   assert.ok(r.d[0] >= offsetTop && r.d[1] <= offsetTop + height && r.f[0] >= r.d[0] && r.f[1] <= r.d[1] && r.scrolls, f + JSON.stringify(r))
   if (out && offsetTop === 0) await P.screenshot({ path: out + '/key' + f.slice(1) + '.png', scale: 'css' })
-  const go = await P.evaluate(() => { const d = document.querySelector('#connect'); d.scrollTop = 1e4; const a = document.querySelector('#go').getBoundingClientRect(), b = d.getBoundingClientRect(); d.scrollTop = 0; return a.bottom <= b.bottom && a.top >= b.top }); assert.ok(go)
+  const z = await P.evaluate(() => { const q = s => document.querySelector(s).getBoundingClientRect(), d = document.querySelector('#connect'), seen = () => q('#go').top >= q('#later').bottom && q('#go').bottom <= q('#connect').bottom; const now = seen(); let ever = now; for (let y = 0; y < d.scrollHeight; y += 20) { d.scrollTop = y; ever ||= seen() } const bar = q('#later').top - q('#connect').top; d.scrollTop = 0; return { now, ever, bar, wide: q('#connect').width === innerWidth && d.scrollWidth <= innerWidth } })
+  assert.ok(z.ever && z.wide && z.bar >= 0 && z.bar < 20 && (height < 330 || f !== '#key' || z.now), f + height + JSON.stringify(z))
 }
 await P.evaluate(() => { delete visualViewport.height; delete visualViewport.offsetTop; visualViewport.dispatchEvent(new Event('resize')) })
 assert.ok(seen.every(u => u.includes('https://api.github.com/repos/'))); assert.deepEqual(errs, []); console.log('github ALL PASS', gh.commits.length, 'commits'); await b.close(); srv.close()
