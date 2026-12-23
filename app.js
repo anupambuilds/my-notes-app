@@ -216,7 +216,7 @@
     const gone = store.remove(id); open = null
     if (wide.matches) next ? go(next) : go(store.create().id); else { mount(null); document.body.classList.remove('reading'); list() }
     const n = await gone
-    n ? toast('Note deleted', 'Undo', () => go(store.restore(n).id)) : toast('Could not delete the note. Try again.')
+    n ? toast('Note deleted', 'Undo', () => go(store.restore(n).id)) : toast('Could not delete. Try again.')
   }
   // Note actions menu
   const menu = $('menu'), more = $('more'), entries = () => [...menu.children].filter(b => !b.disabled)
@@ -304,7 +304,7 @@
     onDoc(id, doc) {
       if (id !== open) return
       if (doc) return patch(doc)
-      open = null; mount(null); document.body.classList.remove('reading'); toast('This note was deleted on another device')
+      open = null; mount(null); document.body.classList.remove('reading'); toast('Note deleted on another device')
       if (wide.matches) go(sorted()[0]?.id || store.create().id, { view: false })
     }
   })

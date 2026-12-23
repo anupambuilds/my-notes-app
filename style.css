@@ -90,7 +90,7 @@ body.wide{grid-template-columns:minmax(0,1fr)}body.wide aside{display:none}body.
 .tiptap>h1.is-editor-empty:only-child::after{content:"Write, or type # heading, [] to-do, - bullet, > quote";position:absolute;left:0;right:0;top:calc(100% + 12px);font:400 15px/1.5 "Inter",system-ui,sans-serif;letter-spacing:0;color:var(--ink2);opacity:.75;pointer-events:none}
 ::selection{background:var(--sel)}
 
-#toast{z-index:3;position:fixed;bottom:32px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);border-radius:12px;padding:4px 8px 4px 18px;min-height:48px;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 32px)}
+#toast{z-index:3;position:fixed;width:max-content;bottom:32px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);border-radius:12px;padding:4px 8px 4px 18px;min-height:48px;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 32px)}
 #toast span{padding-right:10px}#act{font-weight:700;height:44px;padding:0 12px;text-decoration:underline;text-underline-offset:3px}
 
 @media(max-width:640px){
