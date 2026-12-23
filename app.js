@@ -206,7 +206,9 @@
   const add = () => { $('search').value = query = ''; go(store.notes.get(open)?.blank ? open : store.create().id, { focus: true }) }
   $('new').onclick = $('new2').onclick = add
   $('back').onclick = () => { store.flush(); editor?.commands.blur(); document.body.classList.remove('reading') }
-  $('sheet').onclick = e => { if (e.target === $('sheet') || e.target === $('paper')) editor?.commands.focus('end') }
+  let pressed // a click counts only if it began here too: not when a selection dragged out of the text ends here
+  $('sheet').addEventListener('mousedown', e => pressed = e.target, true)
+  $('sheet').onclick = e => { if (e.target === pressed && (e.target === $('sheet') || e.target === $('paper'))) editor?.commands.focus('end') }
   $('pin').onclick = () => { const n = store.notes.get(open); if (n) store.edit(n.id, { pinned: !n.pinned }) }
   $('copy').onclick = async () => {
     try { await navigator.clipboard.writeText(editor.getMarkdown()); toast('Copied as Markdown') } catch { toast('The browser blocked copying') }

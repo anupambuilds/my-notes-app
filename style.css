@@ -111,7 +111,9 @@ body.wide{grid-template-columns:minmax(0,1fr)}body.wide aside{display:none}body.
   .row{padding:8px 14px 9px;line-height:1.35}.snip{font-size:13px}.row small{font-size:12px;margin-top:2px}
   #none{margin:6px 14px}
   #status{padding:9px 14px;font-size:12px;gap:7px}#status::before{width:7px;height:7px;margin-top:5px}
-  #top{padding:0 10px}#sheet{padding-inline:clamp(20px,4vw,48px)}#paper{max-width:640px}
+  #top{padding:0 10px}#sheet{padding:0}#paper{max-width:none;height:100%}
+  /* the side space belongs to the text itself, so selecting with the mouse can start or end there */
+  .tiptap{box-sizing:border-box;min-height:100%;padding-top:28px;padding-inline:var(--side-space,max(clamp(20px,4vw,48px),50% - 320px))}
   .tiptap{font-size:15px}.tiptap>*{margin-bottom:.5em}
   .tiptap h1{font-size:25px;margin:.6em 0 .35em}.tiptap h2{font-size:19px;margin:.9em 0 .3em}.tiptap h3{font-size:16px;margin:.9em 0 .25em}
   .tiptap li[data-checked]{gap:8px}.tiptap li[data-checked]>label{margin:.25em 0 .05em;height:1.5em}
@@ -144,8 +146,8 @@ body.wide{grid-template-columns:minmax(0,1fr)}body.wide aside{display:none}body.
 }
 /* Laptop and up: the side space grows smoothly with the window, never in steps, and the text fills the rest.
    188px at 1280, 200px at 1440, 410px from 1920 on. With the list hidden it takes over at 1024, where the sides are 192px */
-@media(min-width:1280px) and (pointer:fine){#sheet{padding-inline:min(410px,max(7.5vw + 92px,43.75vw - 430px))}#paper{max-width:none}}
-@media(min-width:1024px) and (max-width:1279.98px) and (pointer:fine){.wide #sheet{padding-inline:calc(208px - 1.5625vw)}.wide #paper{max-width:none}}
+@media(min-width:1280px) and (pointer:fine){.tiptap{--side-space:min(410px,max(7.5vw + 92px,43.75vw - 430px))}}
+@media(min-width:1024px) and (max-width:1279.98px) and (pointer:fine){.wide .tiptap{--side-space:calc(208px - 1.5625vw)}}
 
 #status{width:100%;flex:none;border-radius:0;text-align:left}#status:hover{background:var(--hover)}
 dialog{border:1px solid var(--line);border-radius:16px;background:var(--float);color:var(--ink);padding:20px 22px;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;font-size:15px;line-height:1.5}dialog::backdrop{background:#0006}
@@ -157,4 +159,8 @@ dialog .do{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}dialog 
 /* space between a heading and the text under it, on every screen */
 .tiptap h1{margin-bottom:14px}.tiptap h2{margin-bottom:11px}.tiptap h3{margin-bottom:10px}
 /* body lines, bullets and numbered items: the same 4px apart */
-.tiptap>p:has(+p){margin-bottom:4px}.tiptap li:not([data-checked])>*{margin:4px 0}
+.tiptap li:not([data-checked])>*{margin:4px 0}
+/* where text follows text the space is inside the line above, so a mouse selection has no dead strip to jump over */
+.tiptap>p:has(+p){margin-bottom:0;padding-bottom:4px}
+.tiptap>h1:has(+p){margin-bottom:0;padding-bottom:14px}.tiptap>h2:has(+p){margin-bottom:0;padding-bottom:11px}.tiptap>h3:has(+p){margin-bottom:0;padding-bottom:10px}
+.tiptap li:not([data-checked]):has(+li)>p:last-child{margin-bottom:0;padding-bottom:4px}.tiptap li:not([data-checked])+li>p:first-child{margin-top:0}
