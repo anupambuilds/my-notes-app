@@ -343,10 +343,14 @@
     gh_access: 'The key can only read. Give it the Contents permission with “Read and write”.',
     resource_exhausted: 'GitHub asked for a short pause. Try again in a minute.', unavailable: 'Can’t reach GitHub. Check your connection and try again.'
   }
+  // Three faces: 'new' to set up, 'on' when connected, 'key' to replace the key
+  const face = f => { $('connect').dataset.face = f; $('go').textContent = f === 'key' ? 'Save key' : 'Connect' }
   function connectForm() {
     $('repo').value = setup?.repo || (owner && owner + '/my-notes-data'); $('key').value = ''; $('oops').textContent = ''
-    $('linked').hidden = !setup; $('linked').textContent = setup ? 'This device is connected to ' + setup.repo + '. Paste a key only to replace the current one.' : ''
-    $('forget').hidden = !setup; $('connect').showModal(); fit()
+    const bad = setup && store.problem.startsWith('gh_')
+    $('linked').textContent = bad ? problems[store.problem] : 'Connected to '
+    if (setup && !bad) $('linked').append(Object.assign(document.createElement('b'), { textContent: setup.repo }))
+    face(!setup ? 'new' : bad ? 'key' : 'on'); $('connect').showModal(); fit()
   }
   // A phone's keyboard covers the page: keep the dialog in the part still showing, and the field being filled in view
   const fit = () => {
@@ -358,6 +362,7 @@
   vv?.addEventListener('resize', fit); vv?.addEventListener('scroll', fit); addEventListener('resize', fit)
   $('connect').addEventListener('focusin', () => { fit(); setTimeout(fit, 350) })
   $('status').onclick = connectForm
+  $('swap').onclick = () => { face('key'); $('key').focus() }
   $('later').onclick = () => $('connect').close()
   $('connect').onsubmit = async e => {
     e.preventDefault()
@@ -369,7 +374,7 @@
       await new GitHubNotes({ repo, key }).check()
       localStorage['notes.github'] = JSON.stringify({ repo, key }); persist(); location.reload()
     } catch (e) { $('oops').textContent = problems[e.code] || 'That did not work. Try again.' }
-    $('go').disabled = false; $('go').textContent = 'Connect'
+    $('go').disabled = false; face($('connect').dataset.face)
   }
   $('forget').onclick = async () => {
     if (store.pending && !confirm('Some changes are not on GitHub yet and would be lost from this device. Disconnect anyway?')) return

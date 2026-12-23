@@ -57,10 +57,11 @@
       <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a key</a>. Choose “Only select repositories” and that repository, then under Permissions add Contents with “Read and write”.</li>
       <li>Paste the key here. It stays on this device.</li>
     </ol>
-    <label>Repository<input id="repo" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="owner/my-notes-data"></label>
+    <p id="renew">Create a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">new key</a> for the same repository, with Contents set to “Read and write”, and paste it here.</p>
+    <label id="where">Repository<input id="repo" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="owner/my-notes-data"></label>
     <label>Key<input id="key" type="password" autocomplete="off" placeholder="github_pat_…"></label>
     <p id="oops" role="alert"></p>
-    <div class="do"><button id="forget" type="button">Disconnect</button><button id="later" type="button">Close</button><button id="go" type="submit">Connect</button></div>
+    <div class="do"><button id="forget" type="button">Disconnect</button><button id="later" type="button" autofocus>Close</button><button id="swap" type="button">Replace key</button><button id="go" type="submit">Connect</button></div>
   </form>
 </dialog>
 <script src="editor-lib.js"></script>

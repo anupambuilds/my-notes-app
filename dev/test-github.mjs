@@ -80,14 +80,23 @@ await P.evaluate(() => { for (const [k, v] of [['height', 330], ['offsetTop', 90
 assert.deepEqual(await P.evaluate(() => { const r = document.documentElement.getBoundingClientRect(), t = document.querySelector('#top').getBoundingClientRect(); return [r.top, r.height, t.top] }), [90, 330, 90])
 await P.evaluate(() => { delete visualViewport.height; delete visualViewport.offsetTop; visualViewport.dispatchEvent(new Event('resize')) }); await S(200); assert.equal(await P.evaluate(() => document.documentElement.getBoundingClientRect().top), 0)
 await P.locator('#back').tap(); await P.locator('#status').tap(); await S(200); if (out) await P.screenshot({ path: out + '/setup-phone.png' })
+// connected: only what it is connected to, replacing the key, and disconnecting
+const shown = p => p.evaluate(() => ['linked', 'renew', 'where', 'key', 'go', 'swap', 'forget', 'later'].filter(i => document.getElementById(i).offsetParent || document.getElementById(i).getClientRects().length).join())
+assert.equal(await shown(P), 'linked,swap,forget,later'); assert.equal(await P.innerText('#linked'), 'Connected to me/my-notes-data'); assert.equal(await P.isVisible('dialog ol'), false)
+await P.locator('#swap').tap(); assert.equal(await shown(P), 'linked,renew,key,go,forget,later'); assert.equal(await P.innerText('#go'), 'Save key'); assert.equal(await P.evaluate(() => document.activeElement.id), 'key')
+await P.fill('#key', 'wrong'); await P.locator('#go').tap(); await P.waitForFunction(() => /doesn’t accept/.test(document.querySelector('#oops').textContent)); assert.equal(await P.innerText('#go'), 'Save key'); await P.locator('#later').tap(); await P.locator('#status').tap(); assert.equal(await shown(P), 'linked,swap,forget,later')
+await P.locator('#swap').tap(); await P.fill('#key', KEY); await P.locator('#go').tap(); await S(1500); await status(P, /Synced/)
+// a key GitHub rejects opens straight on the key field
+await A.evaluate(() => { localStorage['notes.github'] = JSON.stringify({ repo: 'me/my-notes-data', key: 'old' }) }); await A.reload(); await status(A, /no longer accepts/); await A.click('#status'); assert.equal(await shown(A), 'linked,renew,key,go,forget,later'); assert.match(await A.innerText('#linked'), /doesn’t accept/)
 // the sync dialog with the keyboard up: whole in the part that shows, both fields and the buttons reachable
+const Q = await device({ ...devices['iPhone 13'] }, false); await Q.locator('#status').tap(); await S(200); assert.equal(await Q.isVisible('#forget'), false); assert.equal(await Q.isVisible('#swap'), false)
 for (const [height, offsetTop] of [[330, 0], [330, 90], [250, 40]]) for (const f of ['#repo', '#key']) {
-  await P.locator(f).tap(); await P.evaluate(v => { for (const k in v) Object.defineProperty(visualViewport, k, { value: v[k], configurable: true }); visualViewport.dispatchEvent(new Event('resize')) }, { height, offsetTop }); await S(420)
-  const r = await P.evaluate(f => { const q = s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.top, r.bottom] }, d = document.querySelector('#connect'); return { d: q('#connect'), f: q(f), scrolls: d.scrollHeight > d.clientHeight } }, f)
+  await Q.locator(f).tap(); await Q.evaluate(v => { for (const k in v) Object.defineProperty(visualViewport, k, { value: v[k], configurable: true }); visualViewport.dispatchEvent(new Event('resize')) }, { height, offsetTop }); await S(420)
+  const r = await Q.evaluate(f => { const q = s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.top, r.bottom] }, d = document.querySelector('#connect'); return { d: q('#connect'), f: q(f), scrolls: d.scrollHeight > d.clientHeight } }, f)
   assert.ok(r.d[0] >= offsetTop && r.d[1] <= offsetTop + height && r.f[0] >= r.d[0] && r.f[1] <= r.d[1] && r.scrolls, f + JSON.stringify(r))
-  if (out && offsetTop === 0) await P.screenshot({ path: out + '/key' + f.slice(1) + '.png', scale: 'css' })
-  const z = await P.evaluate(() => { const q = s => document.querySelector(s).getBoundingClientRect(), d = document.querySelector('#connect'), seen = () => q('#go').top >= q('#later').bottom && q('#go').bottom <= q('#connect').bottom; const now = seen(); let ever = now; for (let y = 0; y < d.scrollHeight; y += 20) { d.scrollTop = y; ever ||= seen() } const bar = q('#later').top - q('#connect').top; d.scrollTop = 0; return { now, ever, bar, wide: q('#connect').width === innerWidth && d.scrollWidth <= innerWidth } })
+  if (out && offsetTop === 0) await Q.screenshot({ path: out + '/key' + f.slice(1) + '.png', scale: 'css' })
+  const z = await Q.evaluate(() => { const q = s => document.querySelector(s).getBoundingClientRect(), d = document.querySelector('#connect'), seen = () => q('#go').top >= q('#later').bottom && q('#go').bottom <= q('#connect').bottom; const now = seen(); let ever = now; for (let y = 0; y < d.scrollHeight; y += 20) { d.scrollTop = y; ever ||= seen() } const bar = q('#later').top - q('#connect').top; d.scrollTop = 0; return { now, ever, bar, wide: q('#connect').width === innerWidth && d.scrollWidth <= innerWidth } })
   assert.ok(z.ever && z.wide && z.bar >= 0 && z.bar < 20 && (height < 330 || f !== '#key' || z.now), f + height + JSON.stringify(z))
 }
-await P.evaluate(() => { delete visualViewport.height; delete visualViewport.offsetTop; visualViewport.dispatchEvent(new Event('resize')) })
+await Q.evaluate(() => { delete visualViewport.height; delete visualViewport.offsetTop; visualViewport.dispatchEvent(new Event('resize')) })
 assert.ok(seen.every(u => u.includes('https://api.github.com/repos/'))); assert.deepEqual(errs, []); console.log('github ALL PASS', gh.commits.length, 'commits'); await b.close(); srv.close()

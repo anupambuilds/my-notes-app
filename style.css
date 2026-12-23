@@ -164,6 +164,9 @@ dialog .do{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}dialog 
 .tiptap>p:has(+p){margin-bottom:0;padding-bottom:4px}
 .tiptap>h1:has(+p){margin-bottom:0;padding-bottom:14px}.tiptap>h2:has(+p){margin-bottom:0;padding-bottom:11px}.tiptap>h3:has(+p){margin-bottom:0;padding-bottom:10px}
 .tiptap li:not([data-checked]):has(+li)>p:last-child{margin-bottom:0;padding-bottom:4px}.tiptap li:not([data-checked])+li>p:first-child{margin-top:0}
+/* the sync dialog shows only what fits: setting up, connected, or replacing the key */
+dialog[data-face=new] :is(#linked,#renew,#forget,#swap),dialog[data-face=on] :is(#renew,label,ol,#go,#oops),dialog[data-face=key] :is(ol,#where,#swap){display:none}
+#linked{overflow-wrap:anywhere}
 /* on phones syncing is a page of its own: a bar with Close, the fields with Connect right under them, then the steps */
 @media(max-width:640px),(pointer:coarse){
   dialog{top:var(--from,0px);bottom:auto;left:0;right:0;margin:0;width:100%;max-width:none;height:var(--seen,100dvh);max-height:none;border:0;border-radius:0;padding:0;background:var(--paper)}dialog::backdrop{background:var(--paper)}
@@ -171,6 +174,6 @@ dialog .do{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}dialog 
   dialog .do{display:contents}dialog form>*{grid-column:1/-1}
   dialog form::before{content:"";grid-row:1;grid-column:1/-1;position:sticky;top:0;z-index:1;margin:0 -16px;height:60px;background:var(--paper);border-bottom:1px solid var(--line)}
   #ct,#later{grid-row:1;position:sticky;top:0;z-index:2}#ct{grid-column:2;margin:0;font-size:17px}#later{grid-column:1;justify-self:start;margin-left:-8px;padding:0 8px;background:none;font-weight:500}
-  dialog label{order:1;margin-top:18px}#oops{order:2;margin:12px 0 0}#go,#forget{grid-column:1/-1;height:48px;margin:16px 0 0}#go{order:3}
-  #linked{order:4;margin:20px 0 0;color:var(--ink2)}dialog ol{order:5;margin:20px 0 0;color:var(--ink2)}dialog ol a{color:var(--ink)}#forget{order:6;margin-top:24px}
+  dialog label{order:1;margin-top:18px}#oops{order:2;margin:12px 0 0}#go,#swap,#forget{grid-column:1/-1;height:48px;margin:16px 0 0}#go{order:3}
+  #linked{margin:20px 0 4px}#renew{margin:8px 0 0;color:var(--ink2)}#renew a{color:var(--ink)}#swap{order:3}dialog ol{order:5;margin:20px 0 0;color:var(--ink2)}dialog ol a{color:var(--ink)}#forget{order:6;margin-top:24px}dialog[data-face=on] #forget{margin-top:12px}
 }
