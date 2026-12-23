@@ -1,0 +1,156 @@
+@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-ext-opsz-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Inter;font-style:italic;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-ext-opsz-italic.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-opsz-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:italic;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-opsz-italic.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* Black and white, in the spirit of Bear: quiet grey list, plain page, format tools along the top */
+:root{color-scheme:light!important;--side:#f7f7f7;--field:#ebebeb;--hover:#efefef;--pick:#e4e4e4;--paper:#fff;--ink:#1a1a1a;--ink2:#686868;--faint:#b4b4b4;--line:#e4e4e4;--soft:#f3f3f3;--float:#fff;--sel:#d6d6d6}
+:root[data-mode=dark]{color-scheme:dark!important;--side:#1a1a1a;--field:#272727;--hover:#222;--pick:#303030;--paper:#111;--ink:#ededed;--ink2:#a0a0a0;--faint:#5c5c5c;--line:#2c2c2c;--soft:#1e1e1e;--float:#232323;--sel:#4a4a4a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}html{position:fixed;inset:0;overflow:hidden}
+body{margin:0;display:grid;grid-template-columns:clamp(248px,32vw,320px) minmax(0,1fr);background:var(--paper);color:var(--ink);font:16px/1.6 "Inter",system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;border-radius:10px;touch-action:manipulation}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+svg{width:22px;height:22px;display:block}
+.icon{width:44px;height:44px;display:grid;place-items:center;flex:none}
+
+aside{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;height:100%;overflow:hidden}
+aside header{display:flex;align-items:center;gap:2px;padding:14px 14px 8px 18px}
+h1{margin:0 auto 0 0;font-size:24px;line-height:1.1;font-weight:700;letter-spacing:-.02em}
+aside .icon:hover{background:var(--hover)}
+#theme[data-dark=true] .moon,#theme[data-dark=false] .sun{display:none}
+#search{margin:4px 14px 10px;height:44px;border:0;border-radius:10px;padding:0 14px;background:var(--field)}
+#search::placeholder{color:var(--ink2);opacity:1}
+#list{overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--faint) transparent}
+.row{display:block;width:100%;text-align:left;padding:12px 18px 13px;border-radius:0;border-bottom:1px solid var(--line);line-height:1.4}
+.row:hover{background:var(--hover)}
+.row>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row strong{font-weight:650}
+.row .snip{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.row small{margin-top:4px}
+.snip,.row small{font-size:14px;color:var(--ink2)}.row small{font-size:13px}
+.row .snip:empty{display:none}
+.row[aria-current]{background:var(--pick)}
+#none{margin:8px 18px;color:var(--ink2)}
+#list{flex:0 1 auto}
+#status{margin:auto 0 0;padding:12px 18px;font-size:14px;line-height:1.4;color:var(--ink2);display:flex;gap:9px}
+#status::before{content:"";flex:none;width:9px;height:9px;margin-top:5px;border-radius:50%;background:var(--ink)}
+#status[data-s=busy]::before{background:var(--faint)}#status[data-s=off]::before{background:none;border:2px solid var(--ink)}
+
+main{position:relative;display:flex;flex-direction:column;height:100%;overflow:hidden}
+#top{display:flex;padding:8px 12px;position:relative;z-index:2}
+#acts{display:flex;flex:none;position:relative;color:var(--ink2)}
+#back,#new2{display:none}
+body.wide{grid-template-columns:minmax(0,1fr)}body.wide aside{display:none}body.wide #new2{display:grid}
+@media(hover:hover){main .icon:not(:disabled):hover,#tools button:not(:disabled):hover{background:var(--soft);color:var(--ink)}}
+#pin[aria-pressed=true] path{fill:currentColor}
+#more[aria-expanded=true]{background:var(--soft);color:var(--ink)}
+#menu{position:absolute;top:calc(100% + 4px);right:0;min-width:212px;padding:5px;background:var(--float);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px #0000001f,0 1px 3px #00000014}
+#menu[hidden]{display:none}
+#menu button{display:flex;align-items:center;gap:12px;width:100%;height:44px;padding:0 12px;text-align:left;color:var(--ink);white-space:nowrap}
+#menu button:not(:disabled):is(:hover,:focus-visible){background:var(--soft)}#menu svg{flex:none;color:var(--ink2)}
+#sheet{flex:1;overflow-y:auto;cursor:text;padding:28px clamp(20px,5vw,64px) 0}
+#paper{max-width:680px;margin:0 auto;min-height:100%}
+/* Format tools: plain icons on the top row, next to the note's own. Too narrow for all: six show, swipe for the rest */
+#tools{flex:1;min-width:0;container:tools/inline-size}
+#strip{display:flex;width:fit-content;max-width:100%;margin-left:auto;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;--l:0px;--r:0px;mask-image:linear-gradient(90deg,transparent,#000 var(--l),#000 calc(100% - var(--r)),transparent)}#strip::-webkit-scrollbar{display:none}
+#strip.more{--r:14px}#strip.less{--l:14px}
+#strip>*{flex:none}
+#tools button{width:38px;height:44px;display:grid;place-items:center;color:var(--ink2);font-weight:600}
+#tools span{width:1px;margin:12px 4px;background:var(--line)}
+#tools button[aria-pressed=true]{background:var(--soft);color:var(--ink)}
+@container tools (max-width:340px){#tools button{width:calc(100cqw/6)}#tools span{display:none}}
+
+.tiptap{outline:0!important;padding-bottom:calc(max(30vh,170px) + var(--kb,0px));overflow-wrap:anywhere;font-size:17px}
+.tiptap>*{margin:0 0 .6em}
+.tiptap h1,.tiptap h2,.tiptap h3{line-height:1.2;letter-spacing:-.02em;font-weight:700}
+.tiptap h1{font-size:34px;line-height:1.1;margin:.7em 0 .4em}.tiptap h2{font-size:25px;margin:1em 0 .35em}.tiptap h3{font-size:20px;margin:1em 0 .3em;letter-spacing:-.01em}
+.tiptap>:first-child{margin-top:0!important}
+.tiptap ul,.tiptap ol{padding-left:1.6em}.tiptap li>*,.tiptap li p{margin:.15em 0}
+.tiptap li::marker{color:var(--ink2);font-weight:600}
+.tiptap ul[data-type=taskList]{list-style:none;padding:0}
+.tiptap ul[data-type=taskList] ul[data-type=taskList]{padding-left:.2em}
+.tiptap li[data-checked]{display:flex;gap:10px}.tiptap li[data-checked]>div{flex:1}
+.tiptap li[data-checked]>label{flex:none;margin:.25em 0 .05em;height:1.6em;display:grid;place-items:center;user-select:none;position:relative}
+.tiptap li[data-checked]>label::after{content:"";position:absolute;inset:-6px -8px}
+.tiptap input[type=checkbox]{appearance:none;position:relative;z-index:1;width:21px;height:21px;margin:0;border:1.5px solid var(--ink2);border-radius:6px;cursor:pointer;display:grid;place-items:center}
+.tiptap input[type=checkbox]:checked{background:var(--ink);border-color:var(--ink)}
+.tiptap input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:solid var(--paper);border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.tiptap li[data-checked=true]>div>p{color:var(--ink2);text-decoration:line-through}
+.tiptap blockquote{padding-left:18px;border-left:3px solid var(--faint);color:var(--ink2)}.tiptap blockquote p{margin:.2em 0}
+.tiptap code{font:.88em/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--soft);border-radius:5px;padding:.15em .35em}
+.tiptap pre{background:var(--soft);border-radius:10px;padding:14px 16px;overflow-x:auto}.tiptap pre code{background:none;padding:0;overflow-wrap:normal;white-space:pre}
+.tiptap hr{border:0;border-top:2px solid var(--line);margin:1.6em 0}.tiptap hr.ProseMirror-selectednode{border-color:var(--ink)}
+.tiptap a{color:inherit;text-decoration-color:var(--ink2);text-underline-offset:3px}
+.tiptap .is-empty::before{content:attr(data-placeholder);float:left;height:0;pointer-events:none;color:var(--ink2);opacity:.75}
+/* a new note: the typing hint sits once, under "Title" */
+.tiptap>h1.is-editor-empty:only-child{position:relative}
+.tiptap>h1.is-editor-empty:only-child::after{content:"Write, or type # heading, [] to-do, - bullet, > quote";position:absolute;left:0;right:0;top:calc(100% + 12px);font:400 15px/1.5 "Inter",system-ui,sans-serif;letter-spacing:0;color:var(--ink2);opacity:.75;pointer-events:none}
+::selection{background:var(--sel)}
+
+#toast{z-index:3;position:fixed;bottom:32px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);border-radius:12px;padding:4px 8px 4px 18px;min-height:48px;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 32px)}
+#toast span{padding-right:10px}#act{font-weight:700;height:44px;padding:0 12px;text-decoration:underline;text-underline-offset:3px}
+
+@media(max-width:640px){
+  body{grid-template-columns:minmax(0,1fr)}
+  body.wide{grid-template-columns:minmax(0,1fr)}body.wide aside{display:flex}#nav{display:none}
+  main,body.reading aside,body.wide.reading aside{display:none}body.reading main{display:flex}
+  #back,#new2{display:grid}#top{padding:4px 6px}
+  aside{border:0}.row[aria-current]{background:none}
+  h1{font-size:30px}.tiptap h1{font-size:30px}
+}
+
+/* Desktop with a mouse: smaller type, tighter spacing. Touch screens have their own block below. */
+@media(min-width:641px) and (pointer:fine){
+  body{font-size:14px;line-height:1.5;grid-template-columns:clamp(220px,26vw,264px) minmax(0,1fr)}
+  svg{width:18px;height:18px}.icon{width:32px;height:32px}button{border-radius:7px}
+  aside header,#top{box-sizing:border-box;height:48px;align-items:center}aside header{padding:0 10px 0 14px}aside header h1{line-height:32px}h1{font-size:18px}
+  #search{height:32px;margin:2px 10px 8px;padding:0 10px;border-radius:7px}
+  .row{padding:8px 14px 9px;line-height:1.35}.snip{font-size:13px}.row small{font-size:12px;margin-top:2px}
+  #none{margin:6px 14px}
+  #status{padding:9px 14px;font-size:12px;gap:7px}#status::before{width:7px;height:7px;margin-top:5px}
+  #top{padding:0 10px}#sheet{padding-inline:clamp(20px,4vw,48px)}#paper{max-width:640px}
+  .tiptap{font-size:15px}.tiptap>*{margin-bottom:.5em}
+  .tiptap h1{font-size:25px;margin:.6em 0 .35em}.tiptap h2{font-size:19px;margin:.9em 0 .3em}.tiptap h3{font-size:16px;margin:.9em 0 .25em}
+  .tiptap li[data-checked]{gap:8px}.tiptap li[data-checked]>label{margin:.25em 0 .05em;height:1.5em}
+  .tiptap input[type=checkbox]{width:16px;height:16px;border-radius:5px}.tiptap input[type=checkbox]:checked::after{width:5px;height:9px;border-width:0 2px 2px 0}
+  .tiptap blockquote{padding-left:14px}.tiptap pre{padding:10px 12px;border-radius:8px}
+  #tools button{width:32px;height:32px}#tools span{margin:8px 4px}#menu{min-width:190px;border-radius:11px}#menu button{height:34px;gap:10px;padding:0 10px}
+  #toast{bottom:24px;min-height:40px;padding:3px 6px 3px 14px}#act{height:34px}
+}
+
+/* Phones and tablets: compact too, but tap targets stay about 44px, and typed text stays at 16px,
+   because an iPhone zooms the page when you tap into anything smaller. */
+@media(max-width:640px),(pointer:coarse){
+  body{font-size:15px;line-height:1.5}svg{width:20px;height:20px}
+  aside header{padding:8px 8px 4px 16px}h1{font-size:22px}
+  #search{height:40px;margin:2px 12px 8px;padding:0 12px;font-size:16px}
+  .row{padding:9px 16px 10px;line-height:1.35}.snip{font-size:14px}.row small{font-size:12.5px;margin-top:2px}
+  #none{margin:6px 16px}#status{padding:10px 16px;font-size:13px}#status::before{width:8px;height:8px}
+  #top{padding:2px 6px}#sheet{padding:20px clamp(16px,4vw,48px) 0}
+  .tiptap{font-size:16px}.tiptap>*{margin-bottom:.5em}
+  .tiptap h1{font-size:25px;margin:.6em 0 .35em}.tiptap h2{font-size:20px;margin:.9em 0 .3em}.tiptap h3{font-size:17px;margin:.9em 0 .25em}
+  .tiptap li[data-checked]>label{height:1.5em}.tiptap input[type=checkbox]{width:19px;height:19px}
+  .tiptap blockquote{padding-left:14px}.tiptap pre{padding:11px 13px}
+}
+
+/* Clear of a phone's rounded corners and home bar. Inside Claude's frame the phone reports no safe area,
+   so allow for it here. */
+@media(max-width:640px),(pointer:coarse){
+  #status{padding:10px 24px max(32px,calc(env(safe-area-inset-bottom,0px) + 8px))}
+  #toast{bottom:calc(max(40px,var(--kb,0px)) + 12px)}
+}
+/* Laptop and up: the side space grows smoothly with the window, never in steps, and the text fills the rest.
+   188px at 1280, 200px at 1440, 410px from 1920 on. With the list hidden it takes over at 1024, where the sides are 192px */
+@media(min-width:1280px) and (pointer:fine){#sheet{padding-inline:min(410px,max(7.5vw + 92px,43.75vw - 430px))}#paper{max-width:none}}
+@media(min-width:1024px) and (max-width:1279.98px) and (pointer:fine){.wide #sheet{padding-inline:calc(208px - 1.5625vw)}.wide #paper{max-width:none}}
+
+#status{width:100%;flex:none;border-radius:0;text-align:left}#status:hover{background:var(--hover)}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--float);color:var(--ink);padding:20px 22px;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;font-size:15px;line-height:1.5}dialog::backdrop{background:#0006}
+dialog h2{margin:0 0 8px;font-size:19px;line-height:1.2}dialog p{margin:8px 0}dialog ol{margin:8px 0 14px;padding-left:1.3em}dialog li{margin:.3em 0}dialog a{color:inherit;text-underline-offset:3px}
+dialog label{display:block;margin-top:10px;font-weight:600}dialog input{display:block;width:100%;height:44px;margin-top:4px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-weight:400;font-size:16px}
+#oops:empty,#linked:empty{display:none}#oops{font-weight:600}
+dialog .do{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}dialog button{height:44px;padding:0 16px;background:var(--field);font-weight:600}#go{background:var(--ink);color:var(--paper)}#forget{margin-right:auto}
+@media(max-width:640px){#toast{bottom:calc(max(40px,var(--kb,0px),var(--keys,0px)) + 12px)}}
