@@ -346,8 +346,17 @@
   function connectForm() {
     $('repo').value = setup?.repo || (owner && owner + '/my-notes-data'); $('key').value = ''; $('oops').textContent = ''
     $('linked').hidden = !setup; $('linked').textContent = setup ? 'This device is connected to ' + setup.repo + '. Paste a key only to replace the current one.' : ''
-    $('forget').hidden = !setup; $('connect').showModal()
+    $('forget').hidden = !setup; $('connect').showModal(); fit()
   }
+  // A phone's keyboard covers the page: keep the dialog in the part still showing, and the field being filled in view
+  const fit = () => {
+    const d = $('connect'); if (!d.open) return
+    d.style.setProperty('--seen', (vv?.height || innerHeight) + 'px'); d.style.setProperty('--from', (vv?.offsetTop || 0) + 'px')
+    const f = document.activeElement
+    if (f?.matches('#connect input')) { const l = f.closest('label').getBoundingClientRect(), b = d.getBoundingClientRect(); if (l.top < b.top + 12) d.scrollTop -= b.top + 12 - l.top; else if (l.bottom > b.bottom - 12) d.scrollTop += l.bottom - b.bottom + 12 }
+  }
+  vv?.addEventListener('resize', fit); vv?.addEventListener('scroll', fit); addEventListener('resize', fit)
+  $('connect').addEventListener('focusin', () => { fit(); setTimeout(fit, 350) })
   $('status').onclick = connectForm
   $('later').onclick = () => $('connect').close()
   $('connect').onsubmit = async e => {

@@ -80,4 +80,13 @@ await P.evaluate(() => { for (const [k, v] of [['height', 330], ['offsetTop', 90
 assert.deepEqual(await P.evaluate(() => { const r = document.documentElement.getBoundingClientRect(), t = document.querySelector('#top').getBoundingClientRect(); return [r.top, r.height, t.top] }), [90, 330, 90])
 await P.evaluate(() => { delete visualViewport.height; delete visualViewport.offsetTop; visualViewport.dispatchEvent(new Event('resize')) }); await S(200); assert.equal(await P.evaluate(() => document.documentElement.getBoundingClientRect().top), 0)
 await P.locator('#back').tap(); await P.locator('#status').tap(); await S(200); if (out) await P.screenshot({ path: out + '/setup-phone.png' })
+// the sync dialog with the keyboard up: whole in the part that shows, both fields and the buttons reachable
+for (const [height, offsetTop] of [[330, 0], [330, 90], [250, 40]]) for (const f of ['#repo', '#key']) {
+  await P.locator(f).tap(); await P.evaluate(v => { for (const k in v) Object.defineProperty(visualViewport, k, { value: v[k], configurable: true }); visualViewport.dispatchEvent(new Event('resize')) }, { height, offsetTop }); await S(420)
+  const r = await P.evaluate(f => { const q = s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.top, r.bottom] }, d = document.querySelector('#connect'); return { d: q('#connect'), f: q(f), scrolls: d.scrollHeight > d.clientHeight } }, f)
+  assert.ok(r.d[0] >= offsetTop && r.d[1] <= offsetTop + height && r.f[0] >= r.d[0] && r.f[1] <= r.d[1] && r.scrolls, f + JSON.stringify(r))
+  if (out && offsetTop === 0) await P.screenshot({ path: out + '/key' + f.slice(1) + '.png', scale: 'css' })
+  const go = await P.evaluate(() => { const d = document.querySelector('#connect'); d.scrollTop = 1e4; const a = document.querySelector('#go').getBoundingClientRect(), b = d.getBoundingClientRect(); d.scrollTop = 0; return a.bottom <= b.bottom && a.top >= b.top }); assert.ok(go)
+}
+await P.evaluate(() => { delete visualViewport.height; delete visualViewport.offsetTop; visualViewport.dispatchEvent(new Event('resize')) })
 assert.ok(seen.every(u => u.includes('https://api.github.com/repos/'))); assert.deepEqual(errs, []); console.log('github ALL PASS', gh.commits.length, 'commits'); await b.close(); srv.close()

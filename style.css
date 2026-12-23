@@ -150,7 +150,7 @@ body.wide{grid-template-columns:minmax(0,1fr)}body.wide aside{display:none}body.
 @media(min-width:1024px) and (max-width:1279.98px) and (pointer:fine){.wide .tiptap{--side-space:calc(208px - 1.5625vw)}}
 
 #status{width:100%;flex:none;border-radius:0;text-align:left}#status:hover{background:var(--hover)}
-dialog{border:1px solid var(--line);border-radius:16px;background:var(--float);color:var(--ink);padding:20px 22px;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;font-size:15px;line-height:1.5}dialog::backdrop{background:#0006}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--float);color:var(--ink);padding:20px 22px;width:min(440px,calc(100vw - 24px));max-height:calc(var(--seen,100dvh) - 24px);overflow:auto;overscroll-behavior:contain;font-size:15px;line-height:1.5}dialog::backdrop{background:#0006}
 dialog h2{margin:0 0 8px;font-size:19px;line-height:1.2}dialog p{margin:8px 0}dialog ol{margin:8px 0 14px;padding-left:1.3em}dialog li{margin:.3em 0}dialog a{color:inherit;text-underline-offset:3px}
 dialog label{display:block;margin-top:10px;font-weight:600}dialog input{display:block;width:100%;height:44px;margin-top:4px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-weight:400;font-size:16px}
 #oops:empty,#linked:empty{display:none}#oops{font-weight:600}
@@ -164,3 +164,5 @@ dialog .do{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}dialog 
 .tiptap>p:has(+p){margin-bottom:0;padding-bottom:4px}
 .tiptap>h1:has(+p){margin-bottom:0;padding-bottom:14px}.tiptap>h2:has(+p){margin-bottom:0;padding-bottom:11px}.tiptap>h3:has(+p){margin-bottom:0;padding-bottom:10px}
 .tiptap li:not([data-checked]):has(+li)>p:last-child{margin-bottom:0;padding-bottom:4px}.tiptap li:not([data-checked])+li>p:first-child{margin-top:0}
+/* on phones the sync dialog hangs from the top of what shows above the keyboard, and scrolls */
+@media(max-width:640px),(pointer:coarse){dialog{box-sizing:border-box;margin:0 auto;top:calc(var(--from,0px) + 12px);bottom:auto}}
