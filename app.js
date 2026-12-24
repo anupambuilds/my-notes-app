@@ -1,5 +1,5 @@
 {
-  const { Editor, Extension, InputRule, StarterKit, TaskList, TaskItem, Placeholder, Markdown } = Tiptap
+  const { Editor, Extension, InputRule, Plugin, StarterKit, TaskList, TaskItem, Placeholder, Markdown } = Tiptap
   const $ = id => document.getElementById(id), root = document.documentElement
   const mem = { get: k => { try { return localStorage[k] } catch { } }, set: (k, v) => { try { localStorage[k] = v } catch { } } }
   const wide = matchMedia('(min-width:641px)')
@@ -50,10 +50,114 @@
       })]
     }
   })
+  // Tab and Shift+Tab move whole lines a step right or left, as far as wanted. A list item goes under the one above it
+  // where it can, so numbering and Markdown keep their structure; any step beyond that is kept as an `indent` on the line.
+  const isItem = n => n?.type.name === 'listItem' || n?.type.name === 'taskItem'
+  const ROOM = 130 // px: narrower than this, a line does not go further right
+  const Indent = Extension.create({
+    name: 'indent', priority: 1000,
+    addGlobalAttributes() {
+      return [{
+        types: ['paragraph', 'heading', 'listItem', 'taskItem'],
+        attributes: { indent: {
+          default: 0,
+          parseHTML: el => Math.max(0, parseInt(el.dataset.indent) || 0),
+          renderHTML: ({ indent: n }) => n > 0 ? { 'data-indent': n, style: `margin-left:max(0px,min(${n}*var(--step),100% - ${ROOM}px))` } : {}
+        } }
+      }]
+    },
+    addCommands() {
+      return {
+        indent: by => ({ tr, state, commands, view }) => {
+          const { from, to, anchor, head } = tr.selection, Text = tr.selection.constructor, plain = !!tr.selection.$cursor || tr.selection.toJSON().type === 'text'
+          const lines = [], begun = tr.mapping.maps.length, now = pos => tr.mapping.slice(begun).map(pos)
+          // The lines selected. An item brings what is nested in it along, unless only the nested part is selected
+          tr.doc.nodesBetween(from, to, (n, pos) => {
+            if (isItem(n)) {
+              if (pos + 1 + n.firstChild.nodeSize <= from) return true
+              lines.push(pos + 2); return false
+            }
+            if (n.isTextblock) lines.push(pos + 1)
+            return !n.isTextblock
+          })
+          const put = pos => { tr.setSelection(Text.create(tr.doc, pos)); return state.tr } // reading state.tr lets the next command see it
+          const set = (pos, n) => tr.setNodeAttribute(pos, 'indent', n)
+          for (const line of lines) {
+            const $l = tr.doc.resolve(now(line)), block = $l.parent
+            if (block.type.name === 'codeBlock') { // two spaces at the start of each line of code
+              let at = 0
+              const starts = block.textContent.split('\n').map(t => { const s = { at: $l.start() + at, t }; at += t.length + 1; return s })
+              for (const { at, t } of starts.filter(s => s.at + s.t.length >= now(from) && s.at <= now(to)).reverse())
+                by > 0 ? tr.insertText('  ', at) : tr.delete(at, at + /^(\t| {0,2})/.exec(t)[0].length)
+              continue
+            }
+            const d = $l.depth - (isItem($l.node(-1)) && $l.index(-1) === 0 ? 1 : 0), node = $l.node(d), pos = $l.before(d), own = node.attrs.indent
+            if (by > 0) {
+              const el = view.nodeDOM(line - (d < $l.depth ? 2 : 1))
+              if (el?.offsetWidth && el.offsetWidth <= ROOM) continue // no room left on the page
+              const above = isItem(node) && $l.index(d - 1) ? $l.node(d - 1).child($l.index(d - 1) - 1) : null
+              if (above && own >= above.attrs.indent && put(now(line)) && commands.sinkListItem(node.type))
+                set(now(line) - 2, own - above.attrs.indent)
+              else set(pos, own + 1)
+            } else if (own > 0) set(pos, own - 1)
+            else if (isItem(node) && isItem($l.node(d - 2))) { // out of the item it is nested in
+              const outer = $l.node(d - 2)
+              put(now(line))
+              if (outer.type === node.type ? commands.liftListItem(node.type) : liftOther(tr, commands, put, () => now(line))) set(now(line) - 2, outer.attrs.indent)
+            }
+          }
+          if (plain) tr.setSelection(Text.create(tr.doc, now(anchor), now(head)))
+          return true
+        }
+      }
+    },
+    addKeyboardShortcuts() {
+      return {
+        Tab: ({ editor }) => editor.commands.indent(1),
+        'Shift-Tab': ({ editor }) => editor.commands.indent(-1),
+        Backspace: ({ editor }) => { // at the start of an indented line: a step back first
+          const { $from, empty } = editor.state.selection
+          return empty && !$from.parentOffset && $from.parent.attrs.indent > 0 && editor.commands.indent(-1)
+        }
+      }
+    },
+    addProseMirrorPlugins() {
+      // an indented line made into a list item: the bullet moves along with its text
+      return [new Plugin({
+        appendTransaction(trs, _, { doc, tr }) {
+          if (!trs.some(t => t.docChanged)) return
+          doc.descendants((n, pos) => {
+            const first = isItem(n) && n.firstChild.attrs.indent
+            if (first) tr.setNodeAttribute(pos, 'indent', n.attrs.indent + first).setNodeAttribute(pos + 1, 'indent', 0)
+          })
+          return tr.docChanged ? tr : null
+        }
+      })]
+    }
+  })
+  // A to-do nested in a bullet, or the other way round, moves out as a list of its own, so it stays what it is
+  function liftOther(tr, commands, put, line) {
+    const at = () => tr.doc.resolve(line()), depth = at().depth - 1, type = at().node(depth).type
+    const host = at().node(depth - 2), next = host.maybeChild(at().index(depth - 2) + 1)
+    if (next && next.type.name !== 'paragraph') return false // what would be left behind is no list item
+    // the items after it stay in place on the page, which now means: nested in it
+    for (let $l; $l = at(), $l.index(depth - 1) < $l.node(depth - 1).childCount - 1;) {
+      put($l.after(depth) + 2)
+      if (!commands.sinkListItem(type)) return false
+    }
+    if (at().index(depth - 1)) tr.split(at().before(depth))
+    const $l = at()
+    tr.lift($l.blockRange($l, n => n.type === host.type), depth - 4); return true
+  }
+  // The document as it is stored. An indent of 0 is left out, so notes from before indents read the same and merge cleanly
+  const tidy = ({ type, attrs, content, ...rest }) => {
+    if (attrs && !attrs.indent) { const { indent, ...others } = attrs; attrs = Object.keys(others).length ? others : null }
+    return { type, ...(attrs && { attrs }), ...(content && { content: content.map(tidy) }), ...rest } // in the editor's own order, as notes are compared as text
+  }
   const hint = 'Write, or type # heading, [] to-do, - bullet, > quote'
   const extensions = [
     StarterKit.configure({ trailingNode: false, heading: { levels: [1, 2, 3] }, link: { openOnClick: false, autolink: true, HTMLAttributes: { title: 'Ctrl or ⌘ + click to open' } } }),
-    TaskList, TaskItem.configure({ nested: true }), TodoInBullet, Markdown,
+    TaskList, TaskItem.configure({ nested: true }), TodoInBullet, Indent, Markdown,
     Placeholder.configure({
       // only in a note that is still completely empty; blank lines in a written note show just the cursor
       placeholder: ({ editor, node }) => editor.state.doc.childCount > 1 || !editor.isEmpty ? '' : node.type.name === 'heading' ? 'Title' : hint
@@ -84,7 +188,7 @@
         handleDOMEvents: { compositionend: () => { setTimeout(() => store.release(n.id)); return false } }
       },
       onUpdate({ editor: ed }) {
-        const doc = ed.getJSON(), cur = store.notes.get(n.id)
+        const doc = tidy(ed.getJSON()), cur = store.notes.get(n.id)
         if (cur && JSON.stringify(doc) !== JSON.stringify(cur.doc)) store.edit(n.id, { doc })
       },
       onTransaction: ({ transaction: t }) => { bar(); if (typing && t.scrolledIntoView) reveal() }
@@ -123,6 +227,8 @@
     ['To-do list', ico('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8 12 3 3 5-6"/>'), c => c.toggleTaskList(), e => e.isActive('taskList')],
     ['Bullet list', ico('<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="3"/>'), c => c.toggleBulletList(), e => e.isActive('bulletList')],
     ['Numbered list', ico('<path d="M10 6h10M10 12h10M10 18h10M4 5l1.5-1v5M4 15.5c.3-1.6 2.6-1.3 2.4.2C6.3 17 4 18 4 19.5h2.6"/>'), c => c.toggleOrderedList(), e => e.isActive('orderedList')],
+    ['Decrease indent (Shift + Tab)', ico('<path d="M4 5h16M11 10h9M11 14h9M4 19h16M7 9.500 4.500 12 7 14.500"/>'), c => c.indent(-1)],
+    ['Increase indent (Tab)', ico('<path d="M4 5h16M11 10h9M11 14h9M4 19h16M4.500 9.500 7 12l-2.500 2.500"/>'), c => c.indent(1)],
     0,
     ['Bold', '<b>B</b>', c => c.toggleBold(), e => e.isActive('bold')],
     ['Italic', '<i>I</i>', c => c.toggleItalic(), e => e.isActive('italic')],

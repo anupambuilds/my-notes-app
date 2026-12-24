@@ -26,11 +26,15 @@ function mergeNode(b, l, r) {
   const B = str(b), L = str(l), R = str(r)
   if (L === R || B === R) return [l]
   if (B === L) return [r]
-  if (l.type === r.type && NEST.has(l.type)) {
-    const attrs = { ...l.attrs }
-    for (const k in r.attrs) if (str(l.attrs?.[k]) === str(b.attrs?.[k])) attrs[k] = r.attrs[k]
-    const content = merge3(b.content || [], l.content || [], r.content || [])
-    return [{ ...l, ...(l.attrs && { attrs }), content: content.length ? content : l.content }]
+  if (l.type === r.type) {
+    const attrs = {}
+    for (const k of Object.keys({ indent: 0, ...l.attrs, ...r.attrs })) { // in the editor's order; one that is missing, such as indent, was taken away
+      const v = (str(l.attrs?.[k]) === str(b.attrs?.[k]) ? r : l).attrs?.[k]; if (v !== undefined) attrs[k] = v
+    }
+    const made = ({ type }, content) => [{ type, ...(Object.keys(attrs).length && { attrs }), ...(content && { content }) }]
+    if (NEST.has(l.type)) { const c = merge3(b.content || [], l.content || [], r.content || []); return made(l, c.length ? c : l.content) }
+    // the text was changed in one place at most, and in the other only the kind of line, such as its indent
+    if (b.type === l.type) { const [B, L, R] = [b, l, r].map(n => str(n.content)); if (B === L) return made(r, r.content); if (B === R || L === R) return made(l, l.content) }
   }
   const lt = textOf(l), rt = textOf(r)
   if (l.type === r.type && lt !== rt) { if (lt.startsWith(rt)) return [l]; if (rt.startsWith(lt)) return [r] }

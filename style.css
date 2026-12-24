@@ -63,7 +63,7 @@ body.wide{grid-template-columns:minmax(0,1fr)}body.wide aside{display:none}body.
 #tools button[aria-pressed=true]{background:var(--soft);color:var(--ink)}
 @container tools (max-width:340px){#tools button{width:calc(100cqw/6)}#tools span{display:none}}
 
-.tiptap{outline:0!important;padding-bottom:calc(max(30vh,170px) + var(--kb,0px));overflow-wrap:anywhere;font-size:17px}
+.tiptap{outline:0!important;padding-bottom:calc(max(30vh,170px) + var(--kb,0px));overflow-wrap:anywhere;font-size:17px;--step:27px}
 .tiptap>*{margin:0 0 .6em}
 .tiptap h1,.tiptap h2,.tiptap h3{line-height:1.2;letter-spacing:-.02em;font-weight:700}
 .tiptap h1{font-size:34px;line-height:1.1;margin:.7em 0 .4em}.tiptap h2{font-size:25px;margin:1em 0 .35em}.tiptap h3{font-size:20px;margin:1em 0 .3em;letter-spacing:-.01em}
@@ -114,7 +114,7 @@ body.wide{grid-template-columns:minmax(0,1fr)}body.wide aside{display:none}body.
   #top{padding:0 10px}#sheet{padding:0}#paper{max-width:none;height:100%}
   /* the side space belongs to the text itself, so selecting with the mouse can start or end there */
   .tiptap{box-sizing:border-box;min-height:100%;padding-top:28px;padding-inline:var(--side-space,max(clamp(20px,4vw,48px),50% - 320px))}
-  .tiptap{font-size:15px}.tiptap>*{margin-bottom:.5em}
+  .tiptap{font-size:15px;--step:24px}.tiptap>*{margin-bottom:.5em}
   .tiptap h1{font-size:25px;margin:.6em 0 .35em}.tiptap h2{font-size:19px;margin:.9em 0 .3em}.tiptap h3{font-size:16px;margin:.9em 0 .25em}
   .tiptap li[data-checked]{gap:8px}.tiptap li[data-checked]>label{margin:.25em 0 .05em;height:1.5em}
   .tiptap input[type=checkbox]{width:16px;height:16px;border-radius:5px}.tiptap input[type=checkbox]:checked::after{width:5px;height:9px;border-width:0 2px 2px 0}
@@ -132,7 +132,7 @@ body.wide{grid-template-columns:minmax(0,1fr)}body.wide aside{display:none}body.
   .row{padding:9px 16px 10px;line-height:1.35}.snip{font-size:14px}.row small{font-size:12.5px;margin-top:2px}
   #none{margin:6px 16px}#status{padding:10px 16px;font-size:13px}#status::before{width:8px;height:8px}
   #top{padding:2px 6px}#sheet{padding:20px clamp(16px,4vw,48px) 0}
-  .tiptap{font-size:16px}.tiptap>*{margin-bottom:.5em}
+  .tiptap{font-size:16px;--step:26px}.tiptap>*{margin-bottom:.5em}
   .tiptap h1{font-size:25px;margin:.6em 0 .35em}.tiptap h2{font-size:20px;margin:.9em 0 .3em}.tiptap h3{font-size:17px;margin:.9em 0 .25em}
   .tiptap li[data-checked]>label{height:1.5em}.tiptap input[type=checkbox]{width:19px;height:19px}
   .tiptap blockquote{padding-left:14px}.tiptap pre{padding:11px 13px}
@@ -158,6 +158,7 @@ dialog .do{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}dialog 
 @media(max-width:640px){#toast{bottom:calc(max(40px,var(--kb,0px),var(--keys,0px)) + 12px)}}
 /* space between a heading and the text under it, on every screen */
 .tiptap h1{margin-bottom:14px}.tiptap h2{margin-bottom:11px}.tiptap h3{margin-bottom:10px}
+/* --step: how far one Tab moves a line (app.js), the same as one level of bullets */
 /* body lines, bullets and numbered items: the same 4px apart */
 .tiptap li:not([data-checked])>*{margin:4px 0}
 /* where text follows text the space is inside the line above, so a mouse selection has no dead strip to jump over */
